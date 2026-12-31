@@ -324,23 +324,23 @@ function App() {
               </p>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
               <button
-                className="rounded-full border border-[#d9cabb] bg-white px-4 py-2.5 text-sm font-bold transition hover:border-[#c5aa91] hover:bg-[#fffaf2] focus:outline-none focus:ring-4 focus:ring-[#d65a24]/15"
+                className="w-full rounded-full border border-[#d9cabb] bg-white px-4 py-3 text-sm font-bold transition hover:border-[#c5aa91] hover:bg-[#fffaf2] focus:outline-none focus:ring-4 focus:ring-[#d65a24]/15 sm:w-auto sm:py-2.5"
                 onClick={() => copyToClipboard('handoff', handoffText)}
                 type="button"
               >
                 {copied === 'handoff' ? 'Handoff copied ✓' : 'Copy handoff'}
               </button>
               <button
-                className="rounded-full bg-[#24211e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#423a34] focus:outline-none focus:ring-4 focus:ring-[#24211e]/20"
+                className="w-full rounded-full bg-[#24211e] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#423a34] focus:outline-none focus:ring-4 focus:ring-[#24211e]/20 sm:w-auto sm:py-2.5"
                 onClick={downloadHandoff}
                 type="button"
               >
                 {copied === 'download' ? 'Downloaded ✓' : 'Download handoff (.md)'}
               </button>
             </div>
-            <p className="text-right text-xs text-[#75685f]">
+            <p className="text-center text-xs text-[#75685f] sm:text-right">
               Handoffs are created in your browser; nothing is saved to BriefReady.
             </p>
 
