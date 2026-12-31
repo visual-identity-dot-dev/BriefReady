@@ -29,7 +29,7 @@ test('confirms a stated deliverable, flags vague terms, and lists missing detail
 
 test('marks explicit details as confirmed with evidence from the request', () => {
   const request =
-    'Build a website with 3 pages and features including attendance tracking. We will provide the content. Budget $500, deadline 2026-10-12. Done when users can check in to an event.';
+    'Build a website with 3 pages and features including attendance tracking. The client will provide the content. Budget $500, deadline 2026-10-12. Done when users can check in to an event.';
   const result = analyzeRequest(request);
   const confirmed = result.findings.filter(({ status }) => status === 'Confirmed');
 
@@ -45,6 +45,22 @@ test('marks explicit details as confirmed with evidence from the request', () =>
     ),
   ));
   assert.equal(result.findings.some(({ status }) => status === 'Missing'), false);
+});
+
+test('does not treat an unidentified speaker as a confirmed content owner', () => {
+  for (const request of [
+    'I will provide the content.',
+    'We will provide the content.',
+    'You will provide the content.',
+  ]) {
+    const result = analyzeRequest(request);
+    const content = result.findings.find(({ id }) => id === 'content');
+
+    assert.equal(content.status, 'Unclear');
+    assert.ok(request.includes(content.evidence));
+    assert.equal(content.question, 'Who provides the content?');
+    assert.match(content.detail, /role is not identified/);
+  }
 });
 
 test('does not confirm pages or features from topic mentions alone', () => {

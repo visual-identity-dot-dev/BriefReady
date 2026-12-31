@@ -57,11 +57,12 @@ function App() {
   const [result, setResult] = useState(null);
   const [brief, setBrief] = useState('');
   const [selectedEvidence, setSelectedEvidence] = useState('');
+  const [isSampleAnalysis, setIsSampleAnalysis] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
 
-  async function runAnalysis(input) {
+  async function runAnalysis(input, isSample = false) {
     setError('');
     setCopied('');
     setBusy(true);
@@ -82,6 +83,7 @@ function App() {
       setResult(data);
       setBrief(data.brief);
       setSelectedEvidence('');
+      setIsSampleAnalysis(isSample);
       return true;
     } catch (requestError) {
       setError(requestError.message || 'Could not reach the analysis server.');
@@ -96,9 +98,21 @@ function App() {
     return runAnalysis(request);
   }
 
+  function startOwnReview() {
+    setRequest('');
+    setAnalyzedRequest('');
+    setResult(null);
+    setBrief('');
+    setSelectedEvidence('');
+    setIsSampleAnalysis(false);
+    setCopied('');
+    setError('');
+    requestAnimationFrame(() => document.getElementById('request')?.focus());
+  }
+
   async function trySampleRequest() {
     setRequest(sampleRequest);
-    const succeeded = await runAnalysis(sampleRequest);
+    const succeeded = await runAnalysis(sampleRequest, true);
     if (succeeded) {
       requestAnimationFrame(() => {
         document.getElementById('results')?.scrollIntoView({
@@ -329,11 +343,36 @@ function App() {
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
                   A little more clarity.
                 </h2>
+                {isSampleAnalysis && (
+                  <p
+                    className="mt-3 inline-flex rounded-full border border-[#e7c28e] bg-[#fff4df] px-3 py-1.5 text-xs font-semibold text-[#79500f]"
+                    role="status"
+                  >
+                    Guided sample — these findings are not based on your own request.
+                  </p>
+                )}
+                {request.trim() !== analyzedRequest.trim() && (
+                  <p className="mt-2 text-sm font-medium text-[#8e3f34]" role="status">
+                    The request has changed. Review it again to update these findings.
+                  </p>
+                )}
               </div>
-              <p className="max-w-md text-sm leading-6 text-[#756d65]">
-                Findings are a starting point. Check the source and decide what
-                to ask before you commit.
-              </p>
+              <div className="flex flex-col items-start gap-3 sm:items-end">
+                <p className="max-w-md text-sm leading-6 text-[#756d65]">
+                  Findings are a starting point. Check the source and decide what
+                  to ask before you commit.
+                </p>
+                {isSampleAnalysis && (
+                  <button
+                    className="rounded-full border border-[#d9cabb] bg-white px-4 py-2.5 text-sm font-bold transition hover:border-[#c5aa91] hover:bg-[#fffaf2] focus:outline-none focus:ring-4 focus:ring-[#d65a24]/15 disabled:cursor-wait disabled:opacity-60"
+                    disabled={busy}
+                    onClick={startOwnReview}
+                    type="button"
+                  >
+                    Clear sample and start my own
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">

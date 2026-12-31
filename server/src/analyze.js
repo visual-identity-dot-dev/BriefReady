@@ -42,8 +42,10 @@ const BUDGET_AMOUNT_PATTERN =
 const DATE_PATTERN =
   /\b(?:20\d{2}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:,?\s+20\d{2})?)\b/i;
 const DEADLINE_MENTION_PATTERN = /\b(?:deadline|launch date|due date)\b/i;
-const CONTENT_OWNER_PATTERN =
+const CONTENT_OWNER_CLAUSE_PATTERN =
   /\b(?:i|we|you|the client|the team)(?:'ll| will) (?:provide|supply|write|create) (?:the )?(?:content|copy|text)\b/i;
+const EXPLICIT_CONTENT_OWNER_PATTERN =
+  /\b(?:the client|the team)(?:'ll| will) (?:provide|supply|write|create) (?:the )?(?:content|copy|text)\b/i;
 const DEFINITION_MENTION_PATTERN =
   /\b(?:acceptance criteria|definition of done|success criteria|done when|consider(?:ed)? complete)\b/i;
 const DEFINITION_DETAIL_PATTERN =
@@ -141,17 +143,27 @@ export function analyzeRequest(request) {
   }
 
   const content = firstMatch(text, CONTENT_PATTERN);
-  const contentOwner = firstMatch(text, CONTENT_OWNER_PATTERN);
+  const contentOwnerClause = firstMatch(text, CONTENT_OWNER_CLAUSE_PATTERN);
+  const explicitContentOwner = firstMatch(text, EXPLICIT_CONTENT_OWNER_PATTERN);
   let contentStatus;
-  if (contentOwner) {
+  if (explicitContentOwner) {
     contentStatus = 'Confirmed';
     findings.push({
       id: 'content',
       status: contentStatus,
-      evidence: contentOwner,
+      evidence: explicitContentOwner,
       detail: 'Who will provide the content is stated.',
     });
-    confirmed.push(contentOwner);
+    confirmed.push(explicitContentOwner);
+  } else if (contentOwnerClause) {
+    contentStatus = 'Unclear';
+    findings.push({
+      id: 'content',
+      status: contentStatus,
+      evidence: contentOwnerClause,
+      detail: 'The speaker says they will provide the content, but their role is not identified.',
+      question: FIELD_QUESTIONS.content,
+    });
   } else if (content) {
     contentStatus = 'Unclear';
     findings.push({
