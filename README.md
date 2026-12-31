@@ -25,11 +25,15 @@ npm run dev
 
 Open the Vite URL printed in the client terminal (usually `http://localhost:5173`). The API listens on port 4000, and Vite proxies `/api` requests to it.
 
-## Deploy the API to Render
+## Deploy to Vercel
 
-The root `render.yaml` defines a Render web service for the API. In Render, create a new Blueprint from this repository and set `CLIENT_ORIGIN` to the exact origin where the client will be hosted (for example, `https://your-site.onrender.com`). CORS is restricted to that origin.
+Deploy this repository as two Vercel projects:
 
-For a separately hosted client, set `VITE_API_BASE_URL` to the Render API service URL when building the client (for example, `https://briefready-api.onrender.com`). Copy `client/.env.example` to `client/.env.local` for a local build against a deployed API; do not commit real environment files. Leave this variable unset for local development through the Vite `/api` proxy.
+1. **API:** Import the repository, set the Root Directory to `server`, and deploy the Express app. After deployment, test `https://<api-project>.vercel.app/api/health`.
+2. **Client:** Import the same repository as another Vercel project, set the Root Directory to `client`, and set the `VITE_API_BASE_URL` environment variable to the API's base URL (for example, `https://briefready-api.vercel.app`). Deploy the client.
+3. Set the API project's `CLIENT_ORIGIN` environment variable to the exact client origin (for example, `https://briefready-client.vercel.app`) and redeploy the API. CORS is restricted to this origin.
+
+Copy `client/.env.example` to `client/.env.local` to build the client locally against the deployed API. Do not commit real environment files. Leave `VITE_API_BASE_URL` unset for local development through the Vite `/api` proxy.
 
 ## How it works
 
