@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') ?? '';
+const sampleRequest =
+  'Build a modern website for an independent bakery with 3 pages and features including online ordering. We will provide the content. Budget $4,000. Launch deadline May 15, 2027. Done when customers can place an order and receive a confirmation.';
 
 const statusStyles = {
   Confirmed: 'border-[#408365] bg-[#edf6ee] text-[#285c43]',
@@ -8,16 +10,46 @@ const statusStyles = {
   Missing: 'border-[#d76554] bg-[#fff0ec] text-[#8e3f34]',
 };
 
+function HighlightedRequest({ text, phrase }) {
+  if (!phrase || !text.includes(phrase)) {
+    return text;
+  }
+
+  const segments = [];
+  let start = 0;
+  let match = text.indexOf(phrase, start);
+
+  while (match !== -1) {
+    if (match > start) {
+      segments.push(text.slice(start, match));
+    }
+    segments.push(
+      <mark className="rounded bg-[#ffd887] px-0.5 text-[#33220c]" key={match}>
+        {phrase}
+      </mark>,
+    );
+    start = match + phrase.length;
+    match = text.indexOf(phrase, start);
+  }
+
+  if (start < text.length) {
+    segments.push(text.slice(start));
+  }
+
+  return segments;
+}
+
 function App() {
   const [request, setRequest] = useState('');
+  const [analyzedRequest, setAnalyzedRequest] = useState('');
   const [result, setResult] = useState(null);
   const [brief, setBrief] = useState('');
+  const [selectedEvidence, setSelectedEvidence] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
 
-  async function handleAnalyze(event) {
-    event.preventDefault();
+  async function runAnalysis(input) {
     setError('');
     setCopied('');
     setBusy(true);
@@ -26,7 +58,7 @@ function App() {
       const response = await fetch(`${apiBaseUrl}/api/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ request }),
+        body: JSON.stringify({ request: input }),
       });
       const data = await response.json();
 
@@ -34,13 +66,43 @@ function App() {
         throw new Error(data.error || 'Analysis failed. Please try again.');
       }
 
+      setAnalyzedRequest(input);
       setResult(data);
       setBrief(data.brief);
+      setSelectedEvidence('');
+      return true;
     } catch (requestError) {
       setError(requestError.message || 'Could not reach the analysis server.');
+      return false;
     } finally {
       setBusy(false);
     }
+  }
+
+  function handleAnalyze(event) {
+    event.preventDefault();
+    return runAnalysis(request);
+  }
+
+  async function trySampleRequest() {
+    setRequest(sampleRequest);
+    const succeeded = await runAnalysis(sampleRequest);
+    if (succeeded) {
+      requestAnimationFrame(() => {
+        document.getElementById('results')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      });
+    }
+  }
+
+  function showEvidence(phrase) {
+    setSelectedEvidence(phrase);
+    document.getElementById('evidence-source')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
   }
 
   async function copyToClipboard(label, text) {
@@ -57,6 +119,23 @@ function App() {
   const questionsText = result?.questions
     .map((question, index) => `${index + 1}. ${question}`)
     .join('\n');
+  const handoffText = result
+    ? `# Project brief\n\n${brief}\n\n## Priority questions\n\n${questionsText || 'No open questions were generated.'}\n`
+    : '';
+
+  function downloadHandoff() {
+    const file = new Blob([handoffText], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'briefready-handoff.md';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    setCopied('download');
+    setError('');
+  }
 
   return (
     <main className="min-h-screen bg-[#fffaf2] text-[#24211e]">
@@ -148,6 +227,14 @@ function App() {
                     Paste the message you received. We&apos;ll keep its wording
                     in view.
                   </p>
+                  <button
+                    className="mt-3 rounded-full border border-[#d9cabb] bg-white px-3.5 py-2 text-xs font-bold text-[#4d4137] transition hover:border-[#c5aa91] hover:bg-[#fffaf2] focus:outline-none focus:ring-4 focus:ring-[#d65a24]/15 disabled:cursor-wait disabled:opacity-60"
+                    disabled={busy}
+                    onClick={trySampleRequest}
+                    type="button"
+                  >
+                    {busy ? 'Preparing example…' : 'Try a guided example'}
+                  </button>
                 </div>
                 <span
                   aria-hidden="true"
@@ -237,6 +324,26 @@ function App() {
               </p>
             </div>
 
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                className="rounded-full border border-[#d9cabb] bg-white px-4 py-2.5 text-sm font-bold transition hover:border-[#c5aa91] hover:bg-[#fffaf2] focus:outline-none focus:ring-4 focus:ring-[#d65a24]/15"
+                onClick={() => copyToClipboard('handoff', handoffText)}
+                type="button"
+              >
+                {copied === 'handoff' ? 'Handoff copied ✓' : 'Copy handoff'}
+              </button>
+              <button
+                className="rounded-full bg-[#24211e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#423a34] focus:outline-none focus:ring-4 focus:ring-[#24211e]/20"
+                onClick={downloadHandoff}
+                type="button"
+              >
+                {copied === 'download' ? 'Downloaded ✓' : 'Download handoff (.md)'}
+              </button>
+            </div>
+            <p className="text-right text-xs text-[#75685f]">
+              Handoffs are created in your browser; nothing is saved to BriefReady.
+            </p>
+
             <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
               <section className="rounded-[1.7rem] border border-[#eee2d5] bg-white p-5 shadow-[0_12px_34px_-28px_rgba(55,40,26,0.35)] sm:p-7">
                 <div className="flex items-start justify-between gap-4">
@@ -265,12 +372,18 @@ function App() {
                             ? finding.evidence
                             : [finding.evidence]
                           ).map((phrase, phraseIndex) => (
-                            <span
-                              className="rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold"
+                            <button
+                              aria-label={`Highlight source phrase: ${phrase}`}
+                              aria-pressed={selectedEvidence === phrase}
+                              className={`rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold underline decoration-dotted underline-offset-2 transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#d65a24]/40 ${
+                                selectedEvidence === phrase ? 'ring-2 ring-[#d65a24]/50' : ''
+                              }`}
                               key={`${phrase}-${phraseIndex}`}
+                              onClick={() => showEvidence(phrase)}
+                              type="button"
                             >
-                              “{phrase}”
-                            </span>
+                              “{phrase}” · show source
+                            </button>
                           ))}
                       </div>
                       <p className="mt-2 text-sm leading-6">{finding.detail}</p>
@@ -335,6 +448,33 @@ function App() {
               </section>
             </div>
 
+            <section
+              className="scroll-mt-8 rounded-[1.7rem] border border-[#eee2d5] bg-white p-5 sm:p-7"
+              id="evidence-source"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#d65a24]">
+                    Evidence explorer
+                  </p>
+                  <h3 className="mt-1 text-xl font-semibold tracking-tight">
+                    Original request
+                  </h3>
+                  <p className="mt-1 text-sm text-[#75685f]">
+                    This is the exact request used for the analysis. Select an evidence phrase above to find it here.
+                  </p>
+                </div>
+                {selectedEvidence && (
+                  <p className="rounded-full bg-[#fff4df] px-3 py-1.5 text-xs font-semibold text-[#79500f]" role="status">
+                    Highlighting “{selectedEvidence}”
+                  </p>
+                )}
+              </div>
+              <p className="mt-5 whitespace-pre-wrap rounded-2xl border border-[#e5d9cd] bg-[#fffaf2] p-4 text-sm leading-7">
+                <HighlightedRequest text={analyzedRequest} phrase={selectedEvidence} />
+              </p>
+            </section>
+
             <section className="rounded-[1.7rem] bg-[#25221f] p-5 text-white sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -345,7 +485,7 @@ function App() {
                     Priority questions
                   </h3>
                   <p className="mt-1 text-sm text-white/65">
-                    Send these to the client to resolve the open points.
+                    Questions are ordered by the gaps to resolve first.
                   </p>
                 </div>
                 <button
@@ -357,13 +497,13 @@ function App() {
                 </button>
               </div>
               <ol className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                {result.questions.map((question) => (
+                {result.questions.map((question, index) => (
                   <li
                     className="flex gap-3 border-t border-white/15 pt-3 text-sm leading-6 text-white/90"
                     key={question}
                   >
-                    <span aria-hidden="true" className="font-bold text-[#ffb47c]">
-                      →
+                    <span aria-label={`Priority ${index + 1}`} className="font-bold text-[#ffb47c]">
+                      {String(index + 1).padStart(2, '0')}
                     </span>
                     {question}
                   </li>

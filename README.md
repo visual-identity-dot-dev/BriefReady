@@ -42,7 +42,8 @@ Copy `client/.env.example` to `client/.env.local` to build the client locally ag
 - The React client submits one request to the Express API.
 - The server checks input length and analyzes the text in memory with rules; it does not call an AI service or database.
 - Confirmed and Unclear findings include source phrases; Missing findings do not invent evidence.
-- The user can edit the brief and copy it or the questions. Nothing is sent to a client automatically.
+- Evidence phrases can be selected to highlight their exact source in the analyzed request.
+- The user can edit the brief and copy or download a Markdown handoff with the brief and ordered clarification questions. Handoffs are created in the browser; nothing is sent to a client automatically.
 
 ## Checks
 
@@ -51,6 +52,29 @@ Run `npm test` from `server` for analyzer and HTTP API tests. Run `npm run build
 ## Limitations and privacy
 
 The rule-based analyzer recognizes a limited set of English phrases and may miss context or classify unusual wording incorrectly. Review every finding against the original request. Requests are processed in memory and are not intentionally stored or logged by the application. Do not paste confidential information unless you have permission.
+
+## User validation
+
+The live demo includes a guided bakery example. For a real evaluation, test it with at least five freelancers or student builders. Ask each person to review the findings against the request, highlight source evidence, edit the brief, and copy or download the handoff.
+
+Record only anonymous, aggregate results; do not retain participants' request text or personal details. Use the same measures for each session:
+
+- **Finding agreement:** findings whose Confirmed/Unclear/Missing status the participant agrees with, divided by findings reviewed.
+- **Evidence fidelity:** evidence phrases that exactly appear in the source request, divided by evidence phrases reviewed.
+- **Question coverage:** participant-identified clarification needs represented in the generated questions, divided by clarification needs identified.
+- **Handoff success:** whether the participant can independently edit the brief and copy or download it.
+- **Usefulness:** participant rating from 1 (not useful) to 5 (very useful).
+
+No user-validation results have been collected yet. Add actual session counts and results before making claims about accuracy or usefulness.
+
+| Measure | Result |
+| --- | --- |
+| Participants | Not collected |
+| Finding agreement | Not collected |
+| Evidence fidelity | Not collected |
+| Question coverage | Not collected |
+| Independent handoff success | Not collected |
+| Usefulness rating (median, 1–5) | Not collected |
 
 ## Competition preparation
 
