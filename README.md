@@ -30,8 +30,10 @@ Open the Vite URL printed in the client terminal (usually `http://localhost:5173
 Deploy this repository as two Vercel projects:
 
 1. **API:** Import the repository, set the Root Directory to `server`, and deploy the Express app. After deployment, test `https://<api-project>.vercel.app/api/health`.
-2. **Client:** Import the same repository as another Vercel project, set the Root Directory to `client`, and set the `VITE_API_BASE_URL` environment variable to the API's base URL (for example, `https://briefready-api.vercel.app`). Deploy the client.
-3. Set the API project's `CLIENT_ORIGIN` environment variable to the exact client origin (for example, `https://briefready-client.vercel.app`) and redeploy the API. CORS is restricted to this origin.
+2. **Client:** Import the same repository as another Vercel project, set the Root Directory to `client`, and set the `VITE_API_BASE_URL` environment variable to the API's base URL. Deploy the client.
+3. Set the API project's `CLIENT_ORIGIN` environment variable to the exact client origin and redeploy the API. CORS is restricted to this origin.
+
+Live demo: <https://briefready-visual-identitys-projects-9a6c9014.vercel.app>. API health: <https://briefready-api-visual-identitys-projects-9a6c9014.vercel.app/api/health>.
 
 Copy `client/.env.example` to `client/.env.local` to build the client locally against the deployed API. Do not commit real environment files. Leave `VITE_API_BASE_URL` unset for local development through the Vite `/api` proxy.
 
