@@ -52,4 +52,30 @@ test('API validates input and returns evidence-linked analysis', async (context)
     Array.isArray(evidence) ? evidence : evidence ? [evidence] : [],
   );
   assert.ok(evidencePhrases.every((phrase) => 'Build a modern website quickly.'.includes(phrase)));
+
+  const originalClientOrigin = process.env.CLIENT_ORIGIN;
+  process.env.CLIENT_ORIGIN = 'https://briefready.example';
+  const allowedPreflight = await fetch(`${baseUrl}/api/analyze`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://briefready.example',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    },
+  });
+  assert.equal(allowedPreflight.headers.get('access-control-allow-origin'), 'https://briefready.example');
+
+  const disallowedPreflight = await fetch(`${baseUrl}/api/analyze`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://untrusted.example',
+      'Access-Control-Request-Method': 'POST',
+    },
+  });
+  assert.equal(disallowedPreflight.headers.get('access-control-allow-origin'), null);
+  if (originalClientOrigin === undefined) {
+    delete process.env.CLIENT_ORIGIN;
+  } else {
+    process.env.CLIENT_ORIGIN = originalClientOrigin;
+  }
 });

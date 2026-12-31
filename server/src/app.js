@@ -1,7 +1,16 @@
 import express from 'express';
+import cors from 'cors';
 import { analyzeRequest } from './analyze.js';
 
 export const app = express();
+app.use(cors({
+  origin(origin, callback) {
+    const clientOrigin = process.env.CLIENT_ORIGIN;
+    callback(null, Boolean(origin && clientOrigin && origin === clientOrigin));
+  },
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type'],
+}));
 app.use(express.json({ limit: '20kb' }));
 
 app.get('/api/health', (_request, response) => {

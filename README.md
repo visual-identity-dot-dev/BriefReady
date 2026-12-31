@@ -25,6 +25,12 @@ npm run dev
 
 Open the Vite URL printed in the client terminal (usually `http://localhost:5173`). The API listens on port 4000, and Vite proxies `/api` requests to it.
 
+## Deploy the API to Render
+
+The root `render.yaml` defines a Render web service for the API. In Render, create a new Blueprint from this repository and set `CLIENT_ORIGIN` to the exact origin where the client will be hosted (for example, `https://your-site.onrender.com`). CORS is restricted to that origin.
+
+For a separately hosted client, set `VITE_API_BASE_URL` to the Render API service URL when building the client (for example, `https://briefready-api.onrender.com`). Copy `client/.env.example` to `client/.env.local` for a local build against a deployed API; do not commit real environment files. Leave this variable unset for local development through the Vite `/api` proxy.
+
 ## How it works
 
 - The React client submits one request to the Express API.

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') ?? '';
+
 const statusStyles = {
   Confirmed: 'border-[#408365] bg-[#edf6ee] text-[#285c43]',
   Unclear: 'border-[#d28a2e] bg-[#fff4df] text-[#79500f]',
@@ -21,7 +23,7 @@ function App() {
     setBusy(true);
 
     try {
-      const response = await fetch('/api/analyze', {
+      const response = await fetch(`${apiBaseUrl}/api/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ request }),
