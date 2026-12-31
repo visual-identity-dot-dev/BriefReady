@@ -5,9 +5,21 @@ const sampleRequest =
   'Build a modern website for an independent bakery with 3 pages and features including online ordering. We will provide the content. Budget $4,000. Launch deadline May 15, 2027. Done when customers can place an order and receive a confirmation.';
 
 const statusStyles = {
-  Confirmed: 'border-[#408365] bg-[#edf6ee] text-[#285c43]',
-  Unclear: 'border-[#d28a2e] bg-[#fff4df] text-[#79500f]',
-  Missing: 'border-[#d76554] bg-[#fff0ec] text-[#8e3f34]',
+  Confirmed: {
+    accent: 'border-l-[#408365]',
+    label: 'text-[#285c43]',
+    dot: 'bg-[#408365]',
+  },
+  Unclear: {
+    accent: 'border-l-[#d28a2e]',
+    label: 'text-[#79500f]',
+    dot: 'bg-[#d28a2e]',
+  },
+  Missing: {
+    accent: 'border-l-[#d76554]',
+    label: 'text-[#8e3f34]',
+    dot: 'bg-[#d76554]',
+  },
 };
 
 function HighlightedRequest({ text, phrase }) {
@@ -360,11 +372,17 @@ function App() {
                 <ul className="mt-5 space-y-3">
                   {result.findings.map((finding, index) => (
                     <li
-                      className={`rounded-2xl border-l-[3px] p-4 ${statusStyles[finding.status]}`}
+                      className={`rounded-lg border border-[#eee5dc] border-l-[3px] bg-[#fffdfa] p-4 ${statusStyles[finding.status].accent}`}
                       key={`${finding.id}-${index}`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold uppercase tracking-[0.12em]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <span
+                          className={`inline-flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.1em] ${statusStyles[finding.status].label}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 rounded-full ${statusStyles[finding.status].dot}`}
+                          />
                           {finding.status}
                         </span>
                         {finding.evidence &&
@@ -375,20 +393,22 @@ function App() {
                             <button
                               aria-label={`Highlight source phrase: ${phrase}`}
                               aria-pressed={selectedEvidence === phrase}
-                              className={`rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold underline decoration-dotted underline-offset-2 transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#d65a24]/40 ${
-                                selectedEvidence === phrase ? 'ring-2 ring-[#d65a24]/50' : ''
+                              className={`text-left text-xs leading-5 underline decoration-[#cdbdab] underline-offset-4 transition hover:text-[#b84018] hover:decoration-[#b84018] focus:outline-none focus:ring-2 focus:ring-[#d65a24]/40 ${
+                                selectedEvidence === phrase ? 'font-semibold text-[#b84018]' : 'text-[#5e5044]'
                               }`}
                               key={`${phrase}-${phraseIndex}`}
                               onClick={() => showEvidence(phrase)}
                               type="button"
                             >
-                              “{phrase}” · show source
+                              “{phrase}”
                             </button>
                           ))}
                       </div>
                       <p className="mt-2 text-sm leading-6">{finding.detail}</p>
                       {finding.question && (
-                        <p className="mt-2 text-sm font-semibold">{finding.question}</p>
+                        <p className="mt-3 border-t border-[#eee5dc] pt-2 text-sm font-semibold text-[#514337]">
+                          {finding.question}
+                        </p>
                       )}
                     </li>
                   ))}
